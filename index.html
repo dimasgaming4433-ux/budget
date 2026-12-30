@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172b4d"><meta name="description" content="Pencatat keuangan pribadi CatatUang">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>CatatUang</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#172033;background:#f4f6fb}*{box-sizing:border-box}body{margin:0}header{background:#172b4d;color:white;padding:22px 18px 52px}header h1{margin:0;font-size:25px}header p{margin:4px 0;color:#d0d9e8}main{max-width:980px;margin:-30px auto 40px;padding:0 14px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{background:white;border:1px solid #e7ebf2;border-radius:15px;padding:16px;box-shadow:0 5px 20px #172b4d0a}.muted{color:#758096;font-size:13px}.big{font-size:clamp(19px,3vw,25px);font-weight:750;margin-top:6px;overflow-wrap:anywhere}.green{color:#16865b}.red{color:#d94b59}.layout{display:grid;grid-template-columns:320px 1fr;gap:14px;margin-top:14px}.title{font-size:17px;margin:0 0 13px}.field{margin-bottom:11px}label{display:block;font-size:13px;color:#536078;margin-bottom:5px}input,select{width:100%;padding:10px;border:1px solid #dce2ec;border-radius:9px;background:#fff;font:inherit;color:#172033}.switch{display:flex;gap:8px;margin-bottom:12px}.switch button,.secondary{background:#f7f8fb;border:1px solid #e0e5ee;border-radius:9px;padding:9px;cursor:pointer;font:inherit}.switch button{flex:1}.active.in{background:#e8f7f0;color:#16865b;border-color:#9bd8bd}.active.out{background:#fff0f1;color:#d94b59;border-color:#f0b3b9}.primary{width:100%;border:0;border-radius:9px;background:#4263eb;color:white;padding:11px;font:inherit;font-weight:700;cursor:pointer}.toolbar{display:flex;gap:8px;margin-bottom:10px}.toolbar input{flex:1}.toolbar select{width:auto}table{border-collapse:collapse;width:100%;min-width:470px}th,td{text-align:left;border-bottom:1px solid #edf0f5;padding:10px 7px;font-size:13px}th{color:#758096}td:last-child,th:last-child{text-align:right}.tablewrap{overflow:auto}.del{border:0;background:none;color:#9aa3b2;font-size:18px;cursor:pointer}.empty{text-align:center;color:#758096;padding:25px 8px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.secondary{font-size:12px;color:#536078}.note{font-size:12px;color:#758096;margin-top:12px}.goal{margin-top:14px}.progress{height:9px;background:#edf0f5;border-radius:10px;overflow:hidden;margin:8px 0}.bar{height:100%;background:#16865b;width:0}.goalrow{display:flex;gap:8px;align-items:end}.goalrow>div{flex:1}.hidden{display:none!important}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.big{font-size:21px}}
+</style>
+</head>
+<body>
+<header><h1>CatatUang</h1><p>Catat pemasukan, pengeluaran, dan target tabunganmu.</p></header>
+<main>
+<section class="grid">
+ <div class="card"><div class="muted">Saldo tercatat</div><div class="big" id="balance">Rp0</div></div>
+ <div class="card"><div class="muted">Total pemasukan</div><div class="big green" id="income">Rp0</div></div>
+ <div class="card"><div class="muted">Total pengeluaran</div><div class="big red" id="expense">Rp0</div></div>
+</section>
+<section class="layout">
+ <div>
+  <div class="card">
+   <h2 class="title">Tambah transaksi</h2>
+   <form id="form">
+    <div class="switch"><button type="button" id="inBtn" class="active in">＋ Pemasukan</button><button type="button" id="outBtn">－ Pengeluaran</button></div>
+    <div class="field"><label>Nominal (Rp)</label><input id="amount" type="number" min="1" step="1" placeholder="Contoh: 50000" required></div>
+    <div class="field"><label>Keterangan</label><input id="desc" maxlength="70" placeholder="Contoh: Gaji, makan, transport" required></div>
+    <div class="field"><label>Kategori</label><select id="category"></select></div>
+    <div class="field"><label>Tanggal</label><input id="date" type="date" required></div>
+    <button class="primary">Simpan transaksi</button>
+   </form>
+  </div>
+  <div class="card goal">
+   <h2 class="title">Target tabungan</h2>
+   <div class="field"><label>Nama target</label><input id="goalName" placeholder="Contoh: Dana darurat"></div>
+   <div class="goalrow"><div><label>Target (Rp)</label><input id="goalAmount" type="number" min="1" placeholder="5000000"></div><button class="secondary" id="saveGoal">Simpan</button></div>
+   <div class="muted" id="goalText">Belum ada target tabungan.</div><div class="progress"><div class="bar" id="goalBar"></div></div>
+  </div>
+ </div>
+ <div class="card">
+  <h2 class="title">Riwayat transaksi</h2>
+  <div class="toolbar"><input id="search" placeholder="Cari transaksi..."><select id="filter"><option value="all">Semua</option><option value="in">Pemasukan</option><option value="out">Pengeluaran</option></select></div>
+  <div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th>Nominal</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div id="empty" class="empty">Belum ada transaksi.</div>
+  <div class="actions"><button class="secondary" id="export">Backup data (JSON)</button><label class="secondary" style="display:inline-block;cursor:pointer">Pulihkan backup<input id="restore" type="file" accept="application/json" class="hidden"></label><button class="secondary" id="csv">Unduh CSV</button></div>
+  <p class="note">Data disimpan di penyimpanan browser pada perangkat ini. Backup secara berkala agar data aman.</p>
+ </div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id), money=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n);
+const DB='catatuang-db', STORE='state'; let db, state={items:[],goal:{name:'',amount:0}};
+function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function readState(){return new Promise(resolve=>{const tx=db.transaction(STORE,'readonly'),r=tx.objectStore(STORE).get('main');r.onsuccess=()=>{if(r.result)state=r.result;resolve()};r.onerror=()=>resolve()})}
+function persist(){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(state,'main');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+let type='in';const cats={in:['Gaji','Bonus','Uang saku','Usaha','Lainnya'],out:['Makanan','Transportasi','Belanja','Tagihan','Hiburan','Kesehatan','Cicilan','Lainnya']};
+function setType(t){type=t;$('inBtn').className=t==='in'?'active in':'';$('outBtn').className=t==='out'?'active out':'';$('category').innerHTML=cats[t].map(v=>`<option>${v}</option>`).join('')}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){const inc=state.items.filter(x=>x.type==='in').reduce((a,x)=>a+x.amount,0),out=state.items.filter(x=>x.type==='out').reduce((a,x)=>a+x.amount,0);$('income').textContent=money(inc);$('expense').textContent=money(out);$('balance').textContent=money(inc-out);
+const q=$('search').value.toLowerCase(),f=$('filter').value,arr=state.items.filter(x=>(f==='all'||x.type===f)&&(x.desc.toLowerCase().includes(q)||x.category.toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+$('rows').innerHTML=arr.map(x=>`<tr><td>${new Date(x.date+'T00:00:00').toLocaleDateString('id-ID')}</td><td>${safe(x.desc)}</td><td>${safe(x.category)}</td><td class="${x.type==='in'?'green':'red'}">${x.type==='in'?'+':'−'}${money(x.amount)}</td><td><button class="del" data-id="${x.id}" aria-label="Hapus">×</button></td></tr>`).join('');$('empty').classList.toggle('hidden',arr.length>0);$('empty').textContent=state.items.length?'Tidak ada transaksi yang cocok.':'Belum ada transaksi.';
+const g=state.goal||{name:'',amount:0},pct=g.amount?Math.min(100,Math.round((Math.max(0,inc-out)/g.amount)*100)):0;$('goalName').value=g.name;$('goalAmount').value=g.amount||'';$('goalText').textContent=g.amount?`${g.name||'Target'}: ${money(Math.max(0,inc-out))} dari ${money(g.amount)} (${pct}%)`:'Belum ada target tabungan.';$('goalBar').style.width=pct+'%'}
+$('inBtn').onclick=()=>setType('in');$('outBtn').onclick=()=>setType('out');$('date').value=new Date().toLocaleDateString('en-CA');setType('in');
+$('form').onsubmit=async e=>{e.preventDefault();const amount=Number($('amount').value),desc=$('desc').value.trim();if(amount<=0||!desc)return;state.items.push({id:Date.now(),type,amount,desc,category:$('category').value,date:$('date').value});await persist();$('form').reset();$('date').value=new Date().toLocaleDateString('en-CA');setType(type);render()};
+$('saveGoal').onclick=async()=>{state.goal={name:$('goalName').value.trim(),amount:Math.max(0,Number($('goalAmount').value))};await persist();render()};
+$('rows').onclick=async e=>{const b=e.target.closest('[data-id]');if(b&&confirm('Hapus transaksi ini?')){state.items=state.items.filter(x=>String(x.id)!==b.dataset.id);await persist();render()}};
+$('search').oninput=render;$('filter').onchange=render;
+$('export').onclick=()=>download(JSON.stringify(state,null,2),'catatuang-backup.json','application/json');
+$('csv').onclick=()=>{const data=[['Tanggal','Jenis','Keterangan','Kategori','Nominal'],...state.items.map(x=>[x.date,x.type==='in'?'Pemasukan':'Pengeluaran',x.desc,x.category,x.amount])];download('\\ufeff'+data.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\\n'),'catatuang.csv','text/csv;charset=utf-8')};
+function download(data,name,mime){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type:mime}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$('restore').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const v=JSON.parse(await file.text());if(!Array.isArray(v.items))throw Error();if(confirm('Pulihkan backup? Data saat ini akan diganti.')){state={items:v.items,goal:v.goal||{name:'',amount:0}};await persist();render();alert('Backup berhasil dipulihkan.')}}catch{alert('File backup tidak valid.')}e.target.value=''};
+(async()=>{db=await openDB();await readState();render()})().catch(()=>alert('Browser tidak mendukung penyimpanan lokal. Coba Chrome versi terbaru.'));
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
